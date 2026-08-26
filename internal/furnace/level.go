@@ -68,10 +68,12 @@ func (p *Probe) Level() (int, bool) {
 func (p *Probe) Clear() error {
 	if err := p.st.Delete("furnace/level"); err != nil {
 		if err == store.ErrKeyNotFound {
+			p.cached = false
 			return nil
 		}
 		return err
 	}
+	p.cached = false
 	return nil
 }
 

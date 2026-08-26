@@ -16,6 +16,9 @@ func NewCharger(st *store.Store, bus *event.Bus) *Charger {
 }
 
 func (c *Charger) Start(probe *furnace.Probe) error {
+	if err := furnace.RequireLevel(probe); err != nil {
+		return err
+	}
 	if err := c.st.Put("batch/charge", "on"); err != nil {
 		return err
 	}
@@ -27,6 +30,9 @@ func (c *Charger) Start(probe *furnace.Probe) error {
 }
 
 func (c *Charger) Resume(probe *furnace.Probe) error {
+	if err := furnace.RequireLevel(probe); err != nil {
+		return err
+	}
 	if err := c.st.Put("batch/charge", "on"); err != nil {
 		return err
 	}
