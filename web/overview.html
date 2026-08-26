@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>总览 - GlassMelt</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+nav a { margin-right: 12px; }
+.panel { border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin: 10px 0; }
+.ok { color: #0a7d32; font-weight: bold; }
+.bad { color: #b00020; font-weight: bold; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #aaa; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>玻璃熔窑成型与退火控制平台 - 总览</h1>
+<nav>
+<a href="overview.html">总览</a>
+<a href="operations.html">操作</a>
+<a href="records.html">审计记录</a>
+</nav>
+<div id="state" class="panel">加载中...</div>
+<script>
+async function refresh() {
+  const resp = await fetch("/api/state");
+  const data = await resp.json();
+  const belt = data.lehr.belt_go ? "正常" : "低速";
+  const alarm = data.temp.alarm ? '<span class="bad">' + data.temp.alarm + "</span>" : '<span class="ok">无</span>';
+  document.getElementById("state").innerHTML =
+    "<table><tr><th>项目</th><th>状态</th></tr>" +
+    "<tr><td>窑内液面</td><td>" + (data.furnace.level_confirmed ? '<span class="ok">已确认 ' + data.furnace.level_mm + "mm</span>" : '<span class="bad">未确认</span>') + "</td></tr>" +
+    "<tr><td>燃烧器</td><td>" + (data.burner.ignited ? '<span class="ok">燃烧中</span>' : '<span class="bad">未点火</span>') + "</td></tr>" +
+    "<tr><td>供料道闸板</td><td>" + data.forehearth.gate + "</td></tr>" +
+    "<tr><td>料滴</td><td>" + (data.feeder.gob_formed ? '<span class="ok">已成型</span>' : '<span class="bad">未成型</span>') + "</td></tr>" +
+    "<tr><td>模具</td><td>" + (data.mold.closed ? '<span class="ok">已合模</span>' : '<span class="bad">未合模</span>') + "</td></tr>" +
+    "<tr><td>退火网带</td><td>" + belt + "</td></tr>" +
+    "<tr><td>退火告警</td><td>" + alarm + "</td></tr>" +
+    "<tr><td>投料</td><td>" + (data.batch.charging ? '<span class="ok">运行中</span>' : '<span class="bad">停止</span>') + "</td></tr>" +
+    "</table>";
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
