@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>审计记录 - GlassMelt</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+nav a { margin-right: 12px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid #aaa; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>审计记录</h1>
+<nav>
+<a href="overview.html">总览</a>
+<a href="operations.html">操作</a>
+<a href="records.html">审计记录</a>
+</nav>
+<div id="summary"></div>
+<table id="rows">
+<thead><tr><th>时间</th><th>类型</th><th>详情</th></tr></thead>
+<tbody></tbody>
+</table>
+<script>
+async function load() {
+  const summary = await (await fetch("/api/audit")).json();
+  const total = Object.values(summary).reduce((a, b) => a + b, 0);
+  document.getElementById("summary").textContent = "累计操作 " + total + " 条：" + JSON.stringify(summary);
+  const records = await (await fetch("/api/audit/charger")).json();
+  const rows = document.getElementById("rows").getElementsByTagName("tbody")[0];
+  rows.innerHTML = "";
+  for (const record of records) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + record.at + "</td><td>" + record.kind + "</td><td>" + record.detail + "</td>";
+    rows.appendChild(tr);
+  }
+}
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>
