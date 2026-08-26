@@ -52,5 +52,12 @@ func (l *Latch) Seq() uint64 {
 }
 
 func (t *Temp) ReleaseLatches() error {
+	// Both the belt and heater latches are held when an alarm is raised, so
+	// both must be released when the alarm is cleared. Releasing only the
+	// heater latch left the belt latch held, which forced SetSpeed to keep
+	// the belt at its slow speed even after the alarm was reset.
+	if err := t.BeltLatch.Release(); err != nil {
+		return err
+	}
 	return t.HeaterLatch.Release()
 }

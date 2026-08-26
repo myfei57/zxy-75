@@ -27,14 +27,18 @@ func (b *Belt) SetSpeed(speed int) (int, error) {
 	if speed < 1 || speed > 12 {
 		return 0, ErrSpeedInvalid
 	}
-	cached, _ := b.st.Get("lehr/belt-cache")
-	if cached == "held" || !b.latch.IsReleased() {
+	if !b.latch.IsReleased() {
 		b.st.Put("lehr/belt-cache", "held")
 		if err := b.st.Put("lehr/belt-speed", strconv.Itoa(slowSpeed)); err != nil {
 			return 0, err
 		}
 		return slowSpeed, nil
 	}
+	// Alarm has been reset and the latch is released: drop any stale hold so
+	// the requested speed can take effect. Without this the cached "held"
+	// marker kept the belt clamped to slowSpeed even after the latch was
+	// released.
+	b.st.Delete("lehr/belt-cache")
 	if err := b.st.Put("lehr/belt-speed", strconv.Itoa(speed)); err != nil {
 		return 0, err
 	}
