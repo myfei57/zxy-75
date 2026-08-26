@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>操作 - GlassMelt</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; }
+nav a { margin-right: 12px; }
+button { margin: 6px; padding: 8px 14px; }
+pre { background: #f4f4f4; padding: 10px; }
+</style>
+</head>
+<body>
+<h1>操作台</h1>
+<nav>
+<a href="overview.html">总览</a>
+<a href="operations.html">操作</a>
+<a href="records.html">审计记录</a>
+</nav>
+<div>
+<button onclick="act('/api/furnace/level', {confirmed:true, level_mm:1200})">确认液面</button>
+<button onclick="act('/api/batch/start', {})">启动投料</button>
+<button onclick="act('/api/burner/air', {})">开助燃风</button>
+<button onclick="act('/api/burner/ignite', {})">点火</button>
+<button onclick="act('/api/forehearth/stabilize', {target:1100})">稳温</button>
+<button onclick="act('/api/forehearth/gate', {})">开闸板</button>
+<button onclick="act('/api/feeder/gob', {})">料滴成型</button>
+<button onclick="act('/api/mold/close', {})">合模</button>
+<button onclick="act('/api/feeder/cycle', {})">确认合模到位</button>
+<button onclick="act('/api/feeder/cut', {})">剪切</button>
+<button onclick="act('/api/mold/blow', {})">吹气</button>
+<button onclick="act('/api/lehr/belt', {speed:5})">网带提速</button>
+<button onclick="act('/api/temp/alarm', {kind:'退火超温'})">触发退火告警</button>
+<button onclick="act('/api/temp/clear', {})">复位告警</button>
+<button onclick="act('/api/shutdown', {})">停炉</button>
+</div>
+<pre id="out"></pre>
+<script>
+async function act(path, body) {
+  const resp = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const text = await resp.text();
+  document.getElementById("out").textContent = path + " -> " + resp.status + "\n" + text;
+}
+</script>
+</body>
+</html>
